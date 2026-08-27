@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Constancias - CAPACITIUMX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;600;700&family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Alex+Brush&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --bg-panel: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f1f5f9;
+      color: #334155;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Panel Lateral de Controles */
+    .sidebar {
+      width: 420px;
+      background: var(--bg-panel);
+      border-right: 1px solid #e2e8f0;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
+
+    .sidebar h2 {
+      font-size: 1.25rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+
+    .form-group input, 
+    .form-group textarea, 
+    .form-group select {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .form-group input:focus, 
+    .form-group textarea:focus, 
+    .form-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-print {
+      background: #059669;
+      color: white;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn-print:hover {
+      background: #047857;
+    }
+
+    /* Contenedor del Preview */
+    .preview-area {
+      flex: 1;
+      padding: 40px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e2e8f0;
+    }
+
+    /* Hoja de Constancia (Carta Horizontal) */
+    .certificate-container {
+      width: 1056px;
+      height: 816px;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      position: relative;
+      padding: 40px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+
+    /* Estructura Interna */
+    .cert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 80px;
+    }
+
+    .cert-logo {
+      max-height: 70px;
+      max-width: 220px;
+      object-fit: contain;
+    }
+
+    .cert-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      color: #0f172a;
+    }
+
+    .cert-body {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: auto 0;
+    }
+
+    .cert-title {
+      font-size: 2.4rem;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      font-weight: 900;
+    }
+
+    .cert-subtitle {
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #64748b;
+    }
+
+    .cert-student-name {
+      font-size: 2.6rem;
+      font-weight: 700;
+      padding: 4px 0;
+      border-bottom: 2px solid rgba(0,0,0,0.1);
+      display: inline-block;
+      margin: 0 auto;
+      min-width: 60%;
+    }
+
+    .cert-description {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .cert-course-name {
+      font-weight: 700;
+      font-size: 1.3rem;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .cert-meta {
+      font-size: 0.95rem;
+      color: #475569;
+      font-style: italic;
+    }
+
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 20px;
+    }
+
+    .cert-signature-box {
+      text-align: center;
+      width: 260px;
+    }
+
+    .cert-signature-line {
+      border-top: 1.5px solid #334155;
+      margin-bottom: 6px;
+    }
+
+    .cert-signer-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .cert-signer-title {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .cert-code {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: monospace;
+      text-align: right;
+    }
+
+    /* ===================================================
+       ESTILOS / MACHOTES DE PLANTILLAS
+       =================================================== */
+
+    /* 1. Estilo Ejecutivo / Institucional */
+    .theme-ejecutivo {
+      border: 16px solid #0f172a;
+      outline: 3px solid #d97706;
+      outline-offset: -10px;
+      font-family: 'Playfair Display', serif;
+    }
+    .theme-ejecutivo .cert-title { color: #0f172a; font-family: 'Cinzel', serif; }
+    .theme-ejecutivo .cert-student-name { color: #b45309; }
+
+    /* 2. Estilo Corporativo Moderno */
+    .theme-corporativo {
+      border-left: 28px solid #2563eb;
+      border-right: 28px solid #0f172a;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      font-family: 'Montserrat', sans-serif;
+    }
+    .theme-corporativo .cert-title { color: #2563eb; font-weight: 800; }
+    .theme-corporativo .cert-student-name { color: #0f172a; }
+
+    /* 3. Estilo Minimalista Elegante */
+    .theme-minimal {
+      border: 1px solid #cbd5e1;
+      box-shadow: inset 0 0 0 16px #ffffff, inset 0 0 0 18px #94a3b8;
+      font-family: 'Inter', sans-serif;
+    }
+    .theme-minimal .cert-title { font-weight: 300; letter-spacing: 8px; color: #1e293b; }
+    .theme-minimal .cert-student-name { font-weight: 600; color: #0f172a; border-bottom: 1px solid #e2e8f0; }
+
+    /* 4. Estilo Diplomático / Orla Dorada */
+    .theme-diploma {
+      border: 12px double #b45309;
+      background: #fffdfa;
+      font-family: 'Cinzel', serif;
+    }
+    .theme-diploma .cert-title { color: #78350f; font-weight: 700; }
+    .theme-diploma .cert-student-name { font-family: 'Playfair Display', serif; font-style: italic; color: #1e293b; }
+
+    /* 5. Estilo Tecnológico / Tech */
+    .theme-tech {
+      border-top: 10px solid #06b6d4;
+      border-bottom: 10px solid #3b82f6;
+      background: #fafafa;
+      font-family: 'Inter', sans-serif;
+    }
+    .theme-tech .cert-title { color: #0284c7; letter-spacing: 6px; font-weight: 800; }
+    .theme-tech .cert-student-name { color: #0f172a; font-family: 'Montserrat', sans-serif; }
+
+    /* MODO IMPRESIÓN DIRECTA / GUARDAR PDF */
+    @media print {
+      body {
+        background: transparent;
+        height: auto;
+        overflow: visible;
+      }
+      .sidebar {
+        display: none !important;
+      }
+      .preview-area {
+        padding: 0;
+        background: transparent;
+      }
+      .certificate-container {
+        box-shadow: none;
+        page-break-after: always;
+        width: 100vw;
+        height: 100vh;
+        margin: 0;
+      }
+      @page {
+        size: letter landscape;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Panel de Edición -->
+  <aside class="sidebar">
+    <h2>🛠️ Datos de la Constancia</h2>
+
+    <div class="form-group">
+      <label>Estilo / Machote</label>
+      <select id="themeSelector" onchange="updateTheme()">
+        <option value="theme-ejecutivo">Ejecutivo Institucional (Azul Marino y Dorado)</option>
+        <option value="theme-corporativo">Corporativo Moderno (Líneas Azules)</option>
+        <option value="theme-minimal">Minimalista Limpio (Gris / Vanguardista)</option>
+        <option value="theme-diploma">Diploma Clásico (Dorado Tradicional)</option>
+        <option value="theme-tech">Tech Moderno (Cyan y Azul)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Subir Logotipo / Membrete</label>
+      <input type="file" id="logoUpload" accept="image/*" onchange="loadLogo(event)">
+    </div>
+
+    <div class="form-group">
+      <label>Título del Documento</label>
+      <input type="text" id="inTitle" value="CONSTANCIA" oninput="renderCert()">
+    </div>
+
+    <div class="form-group">
+      <label>Subtítulo o Leyenda</label>
+      <input type="text" id="inSubtitle" value="Se otorga la presente a:" oninput="renderCert()">
+    </div>
+
+    <div class="form-group">
+      <label>Nombre del Estudiante</label>
+      <input type="text" id="inStudent" value="Lic. Juan Antonio Morales" oninput="renderCert()">
+    </div>
+
+    <div class="form-group">
+      <label>Motivo / Texto de Participación</label>
+      <textarea id="inDescription" rows="2" oninput="renderCert()">Por su destacada y acreditada participación en el curso especializado de formación profesional:</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Nombre del Curso o Taller</label>
+      <input type="text" id="inCourse" value="Estrategias de Consultoría y Liderazgo Empresarial" oninput="renderCert()">
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Duración (Horas)</label>
+        <input type="text" id="inDuration" value="40 horas con valor curricular" oninput="renderCert()">
+      </div>
+      <div class="form-group">
+        <label>Fecha / Lugar</label>
+        <input type="text" id="inDate" value="Monterrey, N.L., a 26 de Agosto de 2026" oninput="renderCert()">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Nombre Instructor / Director</label>
+        <input type="text" id="inSigner" value="Director General" oninput="renderCert()">
+      </div>
+      <div class="form-group">
+        <label>Cargo / Puesto</label>
+        <input type="text" id="inSignerTitle" value="CAPACITIUMX Capacitación" oninput="renderCert()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Folio de Validación</label>
+      <input type="text" id="inFolio" value="FOLIO: CX-2026-089" oninput="renderCert()">
+    </div>
+
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Guardar en PDF</button>
+  </aside>
+
+  <!-- Área de Vista Previa -->
+  <main class="preview-area">
+    <div class="certificate-container theme-ejecutivo" id="certificate">
+      
+      <!-- Encabezado / Logo -->
+      <div class="cert-header">
+        <div class="cert-brand">CAPACITIUMX</div>
+        <img id="certLogoImg" class="cert-logo" style="display:none;" alt="Logotipo">
+      </div>
+
+      <!-- Cuerpo del Documento -->
+      <div class="cert-body">
+        <div class="cert-title" id="outTitle">CONSTANCIA</div>
+        <div class="cert-subtitle" id="outSubtitle">Se otorga la presente a:</div>
+        
+        <div class="cert-student-name" id="outStudent">Lic. Juan Antonio Morales</div>
+        
+        <div class="cert-description">
+          <span id="outDescription">Por su destacada y acreditada participación en el curso especializado de formación profesional:</span>
+          <span class="cert-course-name" id="outCourse">Estrategias de Consultoría y Liderazgo Empresarial</span>
+        </div>
+
+        <div class="cert-meta">
+          <span id="outDuration">40 horas con valor curricular</span> | <span id="outDate">Monterrey, N.L., a 26 de Agosto de 2026</span>
+        </div>
+      </div>
+
+      <!-- Pie de Página / Firmas y Folio -->
+      <div class="cert-footer">
+        <div></div> <!-- Espaciador -->
+        
+        <div class="cert-signature-box">
+          <div class="cert-signature-line"></div>
+          <div class="cert-signer-name" id="outSigner">Director General</div>
+          <div class="cert-signer-title" id="outSignerTitle">CAPACITIUMX Capacitación</div>
+        </div>
+
+        <div class="cert-code" id="outFolio">
+          FOLIO: CX-2026-089
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // Actualizar los textos en tiempo real
+    function renderCert() {
+      document.getElementById('outTitle').innerText = document.getElementById('inTitle').value;
+      document.getElementById('outSubtitle').innerText = document.getElementById('inSubtitle').value;
+      document.getElementById('outStudent').innerText = document.getElementById('inStudent').value;
+      document.getElementById('outDescription').innerText = document.getElementById('inDescription').value;
+      document.getElementById('outCourse').innerText = document.getElementById('inCourse').value;
+      document.getElementById('outDuration').innerText = document.getElementById('inDuration').value;
+      document.getElementById('outDate').innerText = document.getElementById('inDate').value;
+      document.getElementById('outSigner').innerText = document.getElementById('inSigner').value;
+      document.getElementById('outSignerTitle').innerText = document.getElementById('inSignerTitle').value;
+      document.getElementById('outFolio').innerText = document.getElementById('inFolio').value;
+    }
+
+    // Cambiar temas / machotes
+    function updateTheme() {
+      const cert = document.getElementById('certificate');
+      const selector = document.getElementById('themeSelector');
+      
+      cert.className = 'certificate-container ' + selector.value;
+    }
+
+    // Cargar imagen de Logotipo
+    function loadLogo(event) {
+      const imgElement = document.getElementById('certLogoImg');
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imgElement.src = e.target.result;
+          imgElement.style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+  </script>
+</body>
+</html>
