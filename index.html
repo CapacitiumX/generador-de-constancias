@@ -6,7 +6,7 @@
   <title>Generador Pro 200 - CAPACITIUMX</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700;900&family=Great+Vibes&family=Inter:wght@300;400;600;700;900&family=Montserrat:wght@400;600;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;600;800&family=Cormorant+Garamond:wght@600;700&family=Oswald:wght@500;700&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@600&family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:wght@600;700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Herr+Von+Muellerhoff&family=Inter:wght@300;400;600;700;900&family=Lora:ital,wght@0,600;1,400&family=Monsieur+La+Doulaise&family=Montserrat:wght@400;600;800;900&family=Oswald:wght@500;700&family=Parisienne&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;600;800&family=Sacramento&display=swap" rel="stylesheet">
   
   <style>
     :root {
@@ -15,14 +15,14 @@
       --bg-panel: #ffffff;
       
       /* Variables dinámicas del documento */
-      --cert-bg: #0b1329;
-      --cert-text-color: #f1f5f9;
+      --cert-bg: #070d1e;
+      --cert-text-color: #f8fafc;
       --cert-title-color: #fbbf24;
       --cert-student-color: #ffffff;
       --cert-accent-color: #f59e0b;
       --cert-font-main: 'Montserrat', sans-serif;
       --cert-font-title: 'Cinzel', serif;
-      --cert-border: 16px solid #1e293b;
+      --cert-border: 16px solid #172554;
       --cert-outline: 3px solid #fbbf24;
       --cert-outline-offset: -12px;
       --cert-card-shadow: inset 0 0 80px rgba(0,0,0,0.5);
@@ -118,7 +118,7 @@
       font-size: 0.75rem;
       font-weight: 700;
       color: #64748b;
-      width: 40px;
+      width: 45px;
     }
 
     .grid-2 {
@@ -308,7 +308,7 @@
       box-shadow: 0 0 15px rgba(0,0,0,0.1);
     }
 
-    /* Firmas & Contenedor Manipulable */
+    /* Firmas & Contenedor Manipulable (Un Solo Renglón Garantizado) */
     .cert-signatures-container {
       display: flex;
       gap: 40px;
@@ -316,7 +316,7 @@
 
     .cert-signature-box {
       text-align: center;
-      width: 270px;
+      width: 340px; /* Amplitud suficiente para nombres completos */
       position: relative;
       display: flex;
       flex-direction: column;
@@ -336,19 +336,21 @@
     .cert-signature-img {
       position: absolute;
       max-height: 100px;
-      max-width: 260px;
+      max-width: 320px;
       object-fit: contain;
       pointer-events: none;
-      transition: transform 0.1s ease;
+      transition: transform 0.05s ease;
     }
 
     .cert-signature-handwritten {
-      font-family: 'Great Vibes', 'Alex Brush', cursive;
-      font-size: 2.3rem;
       color: var(--cert-student-color);
       line-height: 1;
       position: absolute;
-      transition: transform 0.1s ease;
+      white-space: nowrap; /* Impide el salto de línea del segundo apellido */
+      overflow: visible;
+      transition: transform 0.05s ease;
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.3rem;
     }
 
     .cert-signature-line {
@@ -363,11 +365,19 @@
       font-weight: 700;
       font-size: 0.95rem;
       color: var(--cert-title-color);
+      white-space: nowrap; /* Mantiene nombre y apellidos en una sola línea */
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .cert-signer-title {
       font-size: 0.78rem;
       opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .cert-code {
@@ -461,19 +471,52 @@
       </div>
     </div>
 
-    <div class="section-title">Firma Digital & Quitar Fondo Blanco</div>
+    <div class="section-title">Firma Digital & Tipografía</div>
 
     <div class="form-group">
-      <label>Tipo de Firma</label>
+      <label>Modo de Firma Sobre la Línea</label>
       <select id="sigMode" onchange="toggleSigMode()">
-        <option value="image">Imagen / Firma Digitalizada</option>
-        <option value="text">Texto Caligráfico Cursivo</option>
+        <option value="text">Texto Caligráfico / Firma Manuscrita</option>
+        <option value="image">Imagen Digitalizada (PNG/JPG)</option>
       </select>
     </div>
 
-    <div id="sigImgGroup">
+    <!-- Panel de Firma en Texto / Cursiva con Selección de Fuentes -->
+    <div id="sigTextGroup">
       <div class="form-group">
-        <label>Subir Firma (Elimina Fondo Blanco Automáticamente)</label>
+        <label>Texto de la Firma / Rúbrica</label>
+        <input type="text" id="inSigHandwritten" value="Rafael Garza Hinojosa" oninput="renderCert()">
+      </div>
+
+      <div class="form-group">
+        <label>Tipografía / Estilo de Caligrafía</label>
+        <select id="sigFontSelector" onchange="updateSigFont()">
+          <option value="'Great Vibes', cursive">Great Vibes (Elegante & Fluida)</option>
+          <option value="'Alex Brush', cursive">Alex Brush (Clásica & Fina)</option>
+          <option value="'Dancing Script', cursive">Dancing Script (Moderna & Dinámica)</option>
+          <option value="'Sacramento', cursive">Sacramento (Conectada & Suave)</option>
+          <option value="'Parisienne', cursive">Parisienne (Estilo Francés Clásico)</option>
+          <option value="'Allura', cursive">Allura (Limpia & Ejecutiva)</option>
+          <option value="'Pinyon Script', cursive">Pinyon Script (Diplomática Aristocrática)</option>
+          <option value="'Herr Von Muellerhoff', cursive">Herr Von Muellerhoff (Rúbrica de Época)</option>
+          <option value="'Monsieur La Doulaise', cursive">Monsieur La Doulaise (Ornamentada)</option>
+          <option value="'Caveat', cursive">Caveat (Firma a Mano Alzada)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Tamaño de Letra de la Firma</label>
+        <div class="range-control">
+          <input type="range" id="sigFontSize" min="1.4" max="3.5" step="0.1" value="2.3" oninput="updateSigFont()">
+          <span id="lblFontSize">2.3rem</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de Firma en Imagen -->
+    <div id="sigImgGroup" style="display: none;">
+      <div class="form-group">
+        <label>Subir Imagen de Firma</label>
         <input type="file" id="sigFileInput" accept="image/*" onchange="processAndLoadSignature(event)">
       </div>
       <div class="form-group" style="display:flex; flex-direction:row; align-items:center; gap:8px;">
@@ -482,13 +525,8 @@
       </div>
     </div>
 
-    <div class="form-group" id="sigTextGroup" style="display: none;">
-      <label>Texto Caligráfico</label>
-      <input type="text" id="inSigHandwritten" value="R. Garza H." oninput="renderCert()">
-    </div>
-
-    <!-- Controles de Manipulación de Posición y Tamaño -->
-    <div class="section-title">Ajuste y Posición de Firma</div>
+    <!-- Controles de Ajuste de Posición -->
+    <div class="section-title">Ajuste de Posición y Tamaño</div>
     
     <div class="form-group">
       <label>Posición Vertical (Subir / Bajar de la línea)</label>
@@ -507,21 +545,23 @@
     </div>
 
     <div class="form-group">
-      <label>Tamaño / Escala</label>
+      <label>Escala Global</label>
       <div class="range-control">
         <input type="range" id="sigScale" min="0.5" max="1.8" step="0.05" value="1" oninput="updateSigTransform()">
         <span id="lblScale">1.0x</span>
       </div>
     </div>
 
+    <div class="section-title">Datos del Instructor / Firmante</div>
+
     <div class="grid-2">
       <div class="form-group">
-        <label>Nombre Firmante</label>
-        <input type="text" id="inSigner" value="Director General" oninput="renderCert()">
+        <label>Nombre Firmante (Debajo)</label>
+        <input type="text" id="inSigner" value="Ing. Rafael Garza Hinojosa" oninput="renderCert()">
       </div>
       <div class="form-group">
-        <label>Cargo / Empresa</label>
-        <input type="text" id="inSignerTitle" value="CAPACITIUMX Capacitación" oninput="renderCert()">
+        <label>Cargo / Institución</label>
+        <input type="text" id="inSignerTitle" value="Director General - CAPACITIUMX" oninput="renderCert()">
       </div>
     </div>
 
@@ -568,16 +608,16 @@
           <span>VALIDEZ</span>
         </div>
         
-        <!-- Bloque de Firma Manipulable -->
+        <!-- Bloque de Firma sin saltos de línea -->
         <div class="cert-signatures-container">
           <div class="cert-signature-box">
             <div class="cert-signature-slot">
-              <span id="outSigHandwritten" class="cert-signature-handwritten" style="display:none;">R. Garza H.</span>
+              <span id="outSigHandwritten" class="cert-signature-handwritten">Rafael Garza Hinojosa</span>
               <img id="certSigImg" class="cert-signature-img" style="display:none;" alt="Firma">
             </div>
             <div class="cert-signature-line"></div>
-            <div class="cert-signer-name" id="outSigner">Director General</div>
-            <div class="cert-signer-title" id="outSignerTitle">CAPACITIUMX Capacitación</div>
+            <div class="cert-signer-name" id="outSigner">Ing. Rafael Garza Hinojosa</div>
+            <div class="cert-signer-title" id="outSignerTitle">Director General - CAPACITIUMX</div>
           </div>
         </div>
 
@@ -655,7 +695,7 @@
       });
     });
 
-    // Cargar 200 machotes en el selector
+    // Llenar selector de machotes
     const themeSelect = document.getElementById('themeSelector');
     STYLES_DB.forEach((st, idx) => {
       const opt = document.createElement('option');
@@ -689,7 +729,18 @@
       applyStyleObj(STYLES_DB[r]);
     }
 
-    // MANIPULACIÓN Y TRANSFORMACIÓN DE FIRMA
+    // AJUSTE DE TIPOGRAFÍA Y TAMAÑO DE FIRMA
+    function updateSigFont() {
+      const font = document.getElementById('sigFontSelector').value;
+      const size = document.getElementById('sigFontSize').value;
+      const target = document.getElementById('outSigHandwritten');
+
+      target.style.fontFamily = font;
+      target.style.fontSize = size + 'rem';
+      document.getElementById('lblFontSize').innerText = size + 'rem';
+    }
+
+    // TRANSFORMACIÓN DE POSICIÓN Y TAMAÑO
     function updateSigTransform() {
       const y = document.getElementById('sigPosY').value;
       const x = document.getElementById('sigPosX').value;
@@ -704,7 +755,7 @@
       document.getElementById('outSigHandwritten').style.transform = transformStr;
     }
 
-    // REMOVER FONDO BLANCO POR CANVAS
+    // REMOVER FONDO BLANCO EN FIRMA
     let originalSignatureImg = null;
 
     function processAndLoadSignature(event) {
@@ -734,7 +785,6 @@
         return;
       }
 
-      // Procesamiento Pixel a Pixel para volver el blanco transparente
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       canvas.width = originalSignatureImg.width;
@@ -749,11 +799,9 @@
         const g = data[i + 1];
         const b = data[i + 2];
         
-        // Detección de fondos blancos o claros (tolerancia alta)
         if (r > 200 && g > 200 && b > 200) {
-          data[i + 3] = 0; // Transparencia total
+          data[i + 3] = 0;
         } else {
-          // Aumentar nitidez de los trazos oscuros
           const brightness = (r + g + b) / 3;
           if (brightness > 160) {
             data[i + 3] = Math.max(0, 255 - brightness * 1.2);
@@ -783,14 +831,9 @@
         imgGroup.style.display = 'block';
         textGroup.style.display = 'none';
         outText.style.display = 'none';
-        if (sigImgElementHasSrc()) outImg.style.display = 'block';
+        if (originalSignatureImg) outImg.style.display = 'block';
       }
       updateSigTransform();
-    }
-
-    function sigImgElementHasSrc() {
-      const src = document.getElementById('certSigImg').getAttribute('src');
-      return src && src.length > 0;
     }
 
     function renderCert() {
@@ -820,7 +863,7 @@
       }
     }
 
-    // Persistencia
+    // Persistencia Local
     function saveToLocalStorage() {
       const data = {
         title: document.getElementById('inTitle').value,
@@ -834,17 +877,20 @@
         signerTitle: document.getElementById('inSignerTitle').value,
         folio: document.getElementById('inFolio').value,
         sigText: document.getElementById('inSigHandwritten').value,
+        sigFont: document.getElementById('sigFontSelector').value,
+        sigFontSize: document.getElementById('sigFontSize').value,
         themeIndex: document.getElementById('themeSelector').value,
         posY: document.getElementById('sigPosY').value,
         posX: document.getElementById('sigPosX').value,
-        scale: document.getElementById('sigScale').value
+        scale: document.getElementById('sigScale').value,
+        sigMode: document.getElementById('sigMode').value
       };
-      localStorage.setItem('capacitiumx_pro_template', JSON.stringify(data));
-      alert('¡Plantilla guardada en memoria local!');
+      localStorage.setItem('capacitiumx_pro_final', JSON.stringify(data));
+      alert('¡Plantilla guardada con éxito!');
     }
 
     function loadFromLocalStorage() {
-      const saved = localStorage.getItem('capacitiumx_pro_template');
+      const saved = localStorage.getItem('capacitiumx_pro_final');
       if (!saved) return alert('No hay plantilla guardada.');
       const data = JSON.parse(saved);
       document.getElementById('inTitle').value = data.title;
@@ -857,31 +903,40 @@
       document.getElementById('inSigner').value = data.signer;
       document.getElementById('inSignerTitle').value = data.signerTitle;
       document.getElementById('inFolio').value = data.folio;
-      document.getElementById('inSigHandwritten').value = data.sigText || 'R. Garza H.';
-      document.getElementById('themeSelector').value = data.themeIndex || 0;
+      document.getElementById('inSigHandwritten').value = data.sigText || 'Rafael Garza Hinojosa';
       
+      if (data.sigFont) document.getElementById('sigFontSelector').value = data.sigFont;
+      if (data.sigFontSize) document.getElementById('sigFontSize').value = data.sigFontSize;
+      if (data.sigMode) {
+        document.getElementById('sigMode').value = data.sigMode;
+        toggleSigMode();
+      }
+
+      document.getElementById('themeSelector').value = data.themeIndex || 0;
       if (data.posY) document.getElementById('sigPosY').value = data.posY;
       if (data.posX) document.getElementById('sigPosX').value = data.posX;
       if (data.scale) document.getElementById('sigScale').value = data.scale;
 
       applySelectedStyle();
       renderCert();
+      updateSigFont();
       updateSigTransform();
       alert('¡Plantilla restaurada con éxito!');
     }
 
     function exportJSON() {
-      const data = localStorage.getItem('capacitiumx_pro_template');
+      const data = localStorage.getItem('capacitiumx_pro_final');
       if (!data) return saveToLocalStorage();
       const blob = new Blob([data], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'constancia_config.json';
+      a.download = 'constancia_capacitiumx.json';
       a.click();
     }
 
-    // Inicializar
+    // Inicialización
     applyStyleObj(STYLES_DB[0]);
+    updateSigFont();
     updateSigTransform();
   </script>
 </body>
